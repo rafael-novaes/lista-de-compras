@@ -1,21 +1,26 @@
-<script>
+<script lang="ts">
     import { onMount } from "svelte";
     import './style.css'
 
-    let editando = $state(-1);
-    let nomeItem = $state("");
-    let qtd = $state("");
-    let categoria = $state("Alimentos");
-    let itens = $state([]);
-    let comprados = $state([]);
+    interface Item {
+        id: string;
+        nomeItem: string;
+        qtd: number;
+        categoria: string;
+    }
 
-    $inspect(comprados);
+    let editando = $state<number>(-1);
+    let nomeItem = $state<string>("");
+    let qtd = $state<string>("");
+    let categoria = $state<string>("Alimentos");
+    let itens = $state<Item[]>([]);
+    let comprados = $state<string[]>([]);
 
     onMount(() => {
         let itensSalvos = localStorage.getItem("itens");
         if (itensSalvos) {
-            let abc = JSON.parse(itensSalvos);
-            abc.forEach(item => itens.push(item));
+            let itensPersistidos = JSON.parse(itensSalvos);
+            itensPersistidos.forEach(item => itens.push(item));
         }
     });
 
@@ -29,11 +34,11 @@
     }
 
     function validarNovoItem() {
-        return nomeItem.trim().length > 0;
+        return nomeItem.trim().length > 0 && Number(qtd) > 0;
     }
 
     function adicionarItemLista() {
-        let item = { nomeItem, qtd: Number(qtd), categoria };
+        let item = { id: crypto.randomUUID(), nomeItem, qtd: Number(qtd), categoria };
         itens.push(item);
     }
 
@@ -47,12 +52,9 @@
         categoria = "Alimentos";
     }
 
-    function removerItem(i) {
-        itens.splice(i, 1);       
-        
-        comprados = comprados
-            .filter(idx => idx !== i)
-            .map(idx => (idx > i ? idx - 1 : idx));
+    function removerItem(id) {
+        itens = itens.filter(item => item.id !== id);
+        comprados = comprados.filter(itemId => itemId !== id);
 
         persistirItens();
     }
@@ -68,6 +70,14 @@
 
     let categorias = ["Alimentos", "Eletrodomésticos", "Roupas", "Outros"];
 </script>
+
+<svelte:head>
+    <title>Lista de Compras</title>
+    <meta 
+        name="description" 
+        content="Aplicação simples para criar, organizar e gerenciar sua lista de compras."
+    />
+</svelte:head>
 
 <main class="main">
     <header class="header">
@@ -114,10 +124,10 @@
     {#if itens.length > 0}
         <ul class="itens card-shadow">
             {#each itens as item, i}
-                <li class={["item", comprados.includes(i) ? "riscado" : "", editando === i ? "focado" : ""]}>
+                <li class={["item", comprados.includes(item.id) ? "riscado" : "", editando === i ? "focado" : ""]}>
                     
                     <label class="checkbox-wrapper">
-                        <input type="checkbox" bind:group={comprados} value={i} onchange={persistirItens}/> 
+                        <input type="checkbox" bind:group={comprados} value={item.id} onchange={persistirItens}/> 
                         <span class="custom-checkbox"></span>
                     </label>
 
@@ -149,7 +159,7 @@
                         </div>
                     </div>
                     
-                    <button type="button" class="btn-icon btn-danger" aria-label="Remover {item.nomeItem}" onclick={() => removerItem(i)}>
+                    <button type="button" class="btn-icon btn-danger" aria-label="Remover {item.nomeItem}" onclick={() => removerItem(item.id)}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 6h18"></path>
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>

@@ -396,3 +396,63 @@ input[type=number] {
     color: var(--on-surface-variant);
     font-size: 1rem;
 }
+
+/* ================================
+   RESPONSIVIDADE
+   ================================ */
+
+/* Celulares */
+@media (max-width: 480px) {
+    .main {
+        padding: 0.75rem;
+        padding-bottom: 4rem;
+    }
+
+    .header {
+        height: 3rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .header h1 {
+        font-size: 1.15rem;
+    }
+
+    .controls {
+        padding: 0.75rem;
+    }
+
+    .status-bar {
+        gap: 0.35rem;
+    }
+
+    .badge {
+        padding: 0.2rem 0.6rem;
+        font-size: 0.7rem;
+    }
+}
+
+/* Celulares com telas muito pequenas */
+@media (max-width: 350px) {
+    .status-bar {
+        flex-wrap: wrap;
+    }
+
+    .badge.pendentes {
+        margin-left: 0;
+    }
+
+    .item {
+        gap: 0.5rem;
+        padding: 0.65rem;
+    }
+
+    .btn-icon {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    .btn-icon svg {
+        width: 1.1rem;
+        height: 1.1rem;
+    }
+}
